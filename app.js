@@ -33,14 +33,28 @@ function pinta(){
 }
 let seguro=false;
 const enCasa=()=>new Set(S.ing.filter(i=>!i.no).map(i=>clasifica(i.n).busca));
-const idea=(p,az)=>`<div class="idea ${az?'azar':''}" data-p="${esc(p.n)}"><h4>${esc(p.n)}</h4><div>Tienes: ${p.usa.map(esc).join(', ')}</div>${p.falta.length?`<div class="no">Falta: ${p.falta.map(esc).join(', ')}</div>`:''}<div class="row"><a class="btn dark" href="${esc(url([p.q]))}" target="_blank" rel="noopener">Ver en Cookidoo</a>${p.falta.length?'<button data-apunta>Apuntar lo que falta</button>':''}</div></div>`;
+const FIL=['tipo','ftiempo','fdif','fpax','ffalta','fapa','fcarne','forden','flleva','fsin'],BASE={fpax:'4',ffalta:'2',forden:'falta'};
+const pasoHTML=t=>esc(t).replace(/\{([^}]*)\}/g,(_,c)=>`<span class="tm">${ajuste(c)}</span>`);
+const idea=(p,az)=>{const r=RECETAS[p.n],fijo=/Postres|masas/.test(p.tipo),n=fijo?4:+$('fpax').value;
+return `<div class="idea ${az?'azar':''}" data-p="${esc(p.n)}"><h4>${esc(p.n)}</h4><div>${r.min} min, dificultad ${DIF[r.dif].toLowerCase()}</div>${p.falta.length?`<div class="no">Falta: ${p.falta.map(esc).join(', ')}</div>`:`<div>Tienes: ${p.usa.map(esc).join(', ')}</div>`}<div class="row"><a class="btn" href="${esc(url([p.q]))}" target="_blank" rel="noopener">Ver en Cookidoo</a>${p.falta.length?'<button data-apunta>Apuntar lo que falta</button>':''}</div>
+<details ${az?'open':''}><summary>Ver preparación</summary><div class="prep"><div><h5>${fijo?'Ingredientes':'Para '+n+' personas'}</h5><ul>${r.ing.map(i=>`<li>${esc(escala(i,n/4))}</li>`).join('')}</ul></div><div><h5>Preparación</h5><ol>${r.pasos.map(x=>`<li>${pasoHTML(x)}</li>`).join('')}</ol>${n<4?'<p class="soft">Los tiempos son para 4. Con menos cantidad, mira el punto unos minutos antes. El agua para cocinar con Varoma no se reduce.</p>':''}</div></div></details></div>`};
+const trozos=t=>llano(t).split(',').map(s=>s.trim().replace(/(es|s)$/,'')).filter(s=>s.length>1);
+function filtrados(){
+  const v=Object.fromEntries(FIL.map(i=>[i,$(i).value])),si=trozos(v.flleva),no=trozos(v.fsin),R=p=>RECETAS[p.n];
+  const l=platosPosibles(enCasa(),v.ffalta==='x').filter(p=>{const r=R(p),t=llano(p.n+' '+r.ing.join(' ')+' '+p.ing.flat().join(' '));
+    return(!v.tipo||p.tipo===v.tipo)&&(!v.ftiempo||r.min<=+v.ftiempo)&&(!v.fdif||r.dif<=+v.fdif)&&(v.ffalta==='x'||p.falta.length<=+v.ffalta)
+      &&(!v.fapa||(v.fapa==='h'?!r.horno:r.solo))&&(!v.fcarne||!r.carne)&&si.every(s=>t.includes(s))&&!no.some(s=>t.includes(s))});
+  const O={min:(x,y)=>R(x).min-R(y).min,dif:(x,y)=>R(x).dif-R(y).dif||R(x).min-R(y).min,usa:(x,y)=>y.usa.length-x.usa.length||x.falta.length-y.falta.length,abc:(x,y)=>x.n.localeCompare(y.n,'es')}[v.forden];
+  return O?l.sort(O):l;
+}
 function ideas(){
-  const todos=platosPosibles(enCasa()),t=$('tipo').value,l=todos.filter(p=>!t||p.tipo===t),ya=l.filter(p=>!p.falta.length).length;
+  const l=filtrados(),ya=l.filter(p=>!p.falta.length).length,porFalta=$('forden').value==='falta';
   $('platos').hidden=!S.ing.length;
+  $('nofiltros').hidden=FIL.every(i=>$(i).value===(BASE[i]||''));
   const az=suerte&&l.find(p=>p.n===suerte);let g=-1,h=az?idea(az,true):'';
-  for(const p of l.slice(0,tope)){if(p.falta.length!==g){g=p.falta.length;h+=`<h3>${g?g===1?'Te falta un ingrediente':'Te faltan dos ingredientes':'Lo tienes todo'}</h3>`}h+=idea(p)}
+  for(const p of l.slice(0,tope)){const f=Math.min(p.falta.length,3);if(porFalta&&f!==g){g=f;h+=`<h3>${['Lo tienes todo','Te falta un ingrediente','Te faltan dos ingredientes','Te faltan tres o más'][g]}</h3>`}h+=idea(p)}
   $('ideas').innerHTML=h;$('mas').hidden=l.length<=tope;$('azar').hidden=!l.length;
-  $('payuda').textContent=l.length?`Con toda tu lista: ${ya} ${ya===1?'plato':'platos'} con los ingredientes principales en casa y ${l.length-ya} a los que les falta uno o dos. Confirma cantidades y el resto en Cookidoo.`:'Con lo que hay ahora no sale ningún plato de este tipo.';
+  $('payuda').textContent=l.length?`${l.length} ${l.length===1?'receta':'recetas'}. De ${ya===1?'una':ya||'ninguna'} tienes en casa todos los ingredientes principales.`:'Ninguna receta cumple todos los filtros. Quita alguno.';
 }
 function barra(){
   const p=palabras();$('barra').hidden=!p.length||edit;
@@ -81,13 +95,17 @@ $('deshacer').onclick=()=>{S.ing=antes;antes=null;save();pinta()};
 $('acabado').onclick=()=>{const l=elegidos();for(const i of l){i.no=true;if(!S.buy.some(b=>!b.ok&&llano(b.n)===llano(i.n)))S.buy.push({id:uid(),n:i.n,ok:false})}S.sel=[];save();pinta();pintaCompra();say2(`${l.map(i=>i.n).join(', ')}: apuntado en la compra. Sigue en tu lista fija.`)};
 $('copialista').onclick=async()=>{try{await navigator.clipboard.writeText(S.ing.map(i=>i.n).join(', '));say2('Lista copiada. Pégala en «Añadir» en otro dispositivo o guárdala como copia.')}catch{say2('El navegador no deja copiar.')}};
 $('tipo').innerHTML='<option value="">Todos los platos</option>'+Object.keys(PLATOS).map(t=>`<option>${t}</option>`).join('');
-$('tipo').onchange=()=>{tope=12;suerte=null;ideas()};
+let fil={};try{fil=JSON.parse(localStorage.getItem(KEY+'-filtros'))||{}}catch{}
+for(const i of FIL){if(fil[i]!=null)$(i).value=fil[i];if($(i).selectedIndex===-1)$(i).value=BASE[i]||''}
+const cambia=()=>{tope=12;suerte=null;try{localStorage.setItem(KEY+'-filtros',JSON.stringify(Object.fromEntries(FIL.map(i=>[i,$(i).value]))))}catch{}ideas()};
+$('filtros').addEventListener('input',cambia);
+$('nofiltros').onclick=()=>{for(const i of FIL)$(i).value=BASE[i]||'';cambia()};
 $('mas').onclick=()=>{tope+=20;ideas()};
-$('ideas').onclick=e=>{const b=e.target.closest('[data-apunta]');if(!b)return;const p=platosPosibles(enCasa()).find(x=>x.n===b.closest('.idea').dataset.p);for(const n of p.falta)if(!S.buy.some(x=>!x.ok&&llano(x.n)===llano(n)))S.buy.push({id:uid(),n,ok:false});save();pintaCompra();b.textContent='Apuntado';b.disabled=true};
+$('ideas').onclick=e=>{const b=e.target.closest('[data-apunta]');if(!b)return;const p=platosPosibles(enCasa(),true).find(x=>x.n===b.closest('.idea').dataset.p);for(const n of p.falta)if(!S.buy.some(x=>!x.ok&&llano(x.n)===llano(n)))S.buy.push({id:uid(),n,ok:false});save();pintaCompra();b.textContent='Apuntado';b.disabled=true};
 navigator.storage?.persist?.().catch(()=>{});
 $('demo').onclick=()=>mete(['Pechuga de pollo','Brócoli','Queso gorgonzola','Nata para cocinar','Espinacas','Huevos','Setas','Garbanzos cocidos','Tagliatelle','Cebolla']);
 $('nuevo').onsubmit=e=>{e.preventDefault();mete($('alimento').value.split(/[,\n]/));$('alimento').value=''};
-$('azar').onclick=()=>{const t=$('tipo').value,l=platosPosibles(enCasa()).filter(p=>!t||p.tipo===t),m=l.filter(p=>p.falta.length===l[0].falta.length&&p.n!==suerte),v=m.length?m:l;suerte=v[Math.floor(Math.random()*v.length)].n;ideas();document.querySelector('.idea.azar')?.scrollIntoView({block:'center'})};
+$('azar').onclick=()=>{const l=filtrados(),min=Math.min(...l.map(p=>p.falta.length)),m=l.filter(p=>p.falta.length===min&&p.n!==suerte),v=m.length?m:l;suerte=v[Math.floor(Math.random()*v.length)].n;ideas();document.querySelector('.idea.azar')?.scrollIntoView({block:'center'})};
 $('limpiar').onclick=()=>{S.sel=[];save();pinta()};
 $('ir').onclick=()=>{const p=palabras(),k=p.join();S.hist=[p,...S.hist.filter(h=>h.join()!==k)].slice(0,8);save();pintaHist()};
 $('fcompra').onsubmit=e=>{e.preventDefault();for(const n of $('falta').value.split(',').map(s=>s.trim()).filter(Boolean))S.buy.push({id:uid(),n,ok:false});$('falta').value='';save();pintaCompra()};

@@ -30,9 +30,13 @@ ul{list-style:none;padding:0;margin:0}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
 .idea{border-top:1.5px solid var(--rule);padding:16px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;align-items:center}
 .idea h4{margin:0;font-size:20px;line-height:1.25}.idea .row{grid-row:1/4;grid-column:2}.idea div{grid-column:1}.no{color:var(--red);font-weight:700}
-.filtro select{width:auto;flex:0 1 280px}#ideas{margin-block:12px}.idea.azar{border:3px solid var(--red);border-radius:10px;padding:16px;scroll-margin:20px}
+.filtros{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:12px 16px;margin-bottom:16px}.filtros label{font-weight:500;font-size:16px}.filtros select,.filtros input{display:block;margin-top:4px;font-size:16px;padding-inline:10px}
+.idea details{grid-column:1/-1!important;margin-top:8px}.idea summary{cursor:pointer;font-weight:700;padding:10px 0;text-decoration:underline;text-underline-offset:4px}
+.prep{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);gap:8px 36px}.prep h5{font-size:17px;margin:8px 0 4px}.prep li{padding:6px 0}.prep ul li{border-bottom:1px solid var(--rule)}.prep ol{margin:0;padding-left:1.4em}.prep ol li::marker{font-weight:800}
+.tm{background:var(--field);border-radius:6px;padding:2px 8px;font-weight:700;-webkit-box-decoration-break:clone;box-decoration-break:clone}#ideas{margin-block:12px}.idea.azar{border:3px solid var(--red);border-radius:10px;padding:16px;scroll-margin:20px}
 .chip.fin{text-decoration:line-through;opacity:.75}
-@media(max-width:760px){.idea{grid-template-columns:minmax(0,1fr)}.idea .row{grid-row:auto;grid-column:1;margin-top:6px}}
+@media(max-width:480px){.filtros{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.prep{grid-template-columns:minmax(0,1fr)}.idea{grid-template-columns:minmax(0,1fr)}.idea .row{grid-row:auto;grid-column:1;margin-top:6px}}
 .ed{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px 24px}.ed li{display:flex;gap:4px}
 .msg{min-height:1.5em;font-weight:500;margin:12px 0 0}
 #barra{position:sticky;bottom:0;background:var(--field);padding:12px max(5vw,16px) max(12px,env(safe-area-inset-bottom));border-top:2px solid var(--ink);display:flex;gap:10px;align-items:center;z-index:2}
@@ -46,7 +50,7 @@ footer{font-size:15px}
 </style></head><body>
 <header class="band field"><div class="hero"><div>
 <h1>¿Qué cocino con lo que tengo?</h1>
-<p>Sube una captura de tu carro o lista de Mercadona, guárdala como tu lista fija y mira qué puedes cocinar. Cada plato se abre en Cookidoo para tu Thermomix.</p>
+<p>Sube una captura de tu carro o lista de Mercadona, guárdala como tu lista fija y mira qué puedes cocinar, con la preparación para tu Thermomix TM6.</p>
 <label class="btn main">Subir captura<input type="file" id="foto" accept="image/*" multiple></label>
 <p class="msg" id="msg" role="status">La captura se lee en tu dispositivo y no se envía a ningún sitio.</p>
 </div>
@@ -78,13 +82,24 @@ footer{font-size:15px}
 <p class="msg" id="msg2" role="status"></p></section>
 <div id="barra" hidden><span id="elegido"></span><a class="btn main" id="ir" target="_blank" rel="noopener">Buscar en Cookidoo</a><button id="acabado">Se ha acabado</button><button id="limpiar">Soltar</button></div>
 <section class="band" id="platos"><h2>Qué puedo cocinar</h2><p class="soft" id="payuda"></p>
-<div class="row filtro"><select id="tipo" aria-label="Tipo de plato"></select><button id="azar">Sorpréndeme</button></div>
+<div class="filtros" id="filtros">
+<label>Tipo de plato<select id="tipo"></select></label>
+<label>Tiempo máximo<select id="ftiempo"><option value="">Cualquiera</option><option value="15">15 minutos</option><option value="30">30 minutos</option><option value="45">45 minutos</option><option value="60">1 hora</option></select></label>
+<label>Dificultad<select id="fdif"><option value="">Cualquiera</option><option value="1">Fácil</option><option value="2">Fácil o media</option></select></label>
+<label>Comensales<select id="fpax"><option value="4">4 personas</option><option value="3">3 personas</option><option value="2">2 personas</option></select></label>
+<label>Ingredientes<select id="ffalta"><option value="2">Me faltan 2 como mucho</option><option value="1">Me falta 1 como mucho</option><option value="0">Lo tengo todo</option><option value="x">Ver todas las recetas</option></select></label>
+<label>Se hace con<select id="fapa"><option value="">Lo que haga falta</option><option value="h">Sin horno</option><option value="s">Solo Thermomix</option></select></label>
+<label>Dieta<select id="fcarne"><option value="">Todo</option><option value="v">Sin carne ni pescado</option></select></label>
+<label>Ordenar por<select id="forden"><option value="falta">Lo que ya tengo</option><option value="min">Más rápidas</option><option value="dif">Más fáciles</option><option value="usa">Gastar más productos</option><option value="abc">Nombre, de la A a la Z</option></select></label>
+<label>Que lleve<input id="flleva" placeholder="Ejemplo: brócoli" autocomplete="off"></label>
+<label>Que no lleve<input id="fsin" placeholder="Ejemplo: nueces, nata" autocomplete="off"></label></div>
+<div class="row"><button id="azar">Sorpréndeme</button><button id="nofiltros" hidden>Quitar filtros</button></div>
 <div id="ideas"></div><button id="mas">Ver más platos</button></section>
 <section class="band" id="buscado" hidden><h2>Búsquedas recientes</h2><ul id="hist"></ul></section>
 <section class="band field" id="compra"><h2>Lista de la compra</h2><p id="cayuda"></p><ul id="lista"></ul>
 <form id="fcompra"><input id="falta" aria-label="Añadir a la compra" placeholder="Añadir, separado por comas" autocomplete="off"><button class="dark">Añadir</button></form>
 <div class="row"><button id="copiar">Copiar lista</button><button id="comprado">Pasar lo comprado a casa</button></div></section>
 </main>
-<footer class="band soft"><p>Para tener una receta en la Thermomix, guárdala en Cookidoo con tu cuenta. Todo lo que apuntas se queda en este navegador. Aplicación independiente, sin relación con Mercadona, Vorwerk ni Cookidoo.</p></footer>
-<script src="productos.js"></script><script src="platos.js"></script><script src="lector.js"></script><script src="app.js"></script>
+<footer class="band soft"><p>Las recetas de la app son propias y orientativas, no de Cookidoo: vigila el punto de cocción y no pases de la marca máxima del vaso. Revisa siempre las etiquetas si hay alergias. </p><p>Para tener una receta en la Thermomix, guárdala en Cookidoo con tu cuenta. Todo lo que apuntas se queda en este navegador. Aplicación independiente, sin relación con Mercadona, Vorwerk ni Cookidoo.</p></footer>
+<script src="productos.js"></script><script src="platos.js"></script><script src="recetas.js"></script><script src="lector.js"></script><script src="app.js"></script>
 </body></html>

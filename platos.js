@@ -300,8 +300,8 @@ const BUSCA={"Crema de brócoli y gorgonzola":"Crema brócoli gorgonzola",
 "Tortitas":"Tortitas",
 "Crepes":"Crepes"};
 const LISTA_PLATOS=Object.entries(PLATOS).flatMap(([tipo,t])=>t.split('\n').map(l=>{const[n,i]=l.split(': ');return{tipo,n,q:BUSCA[n]||n,ing:i.split(', ').map(x=>x.split('/'))}}));
-function platosPosibles(tengo){ // tengo: Set de ingredientes
+function platosPosibles(tengo,todas){ // tengo: Set de ingredientes
   const hay=x=>tengo.has(x)||(VALE[x]||[]).some(y=>tengo.has(y));
   return LISTA_PLATOS.map(p=>({...p,usa:p.ing.filter(a=>a.some(hay)).map(a=>a.find(hay)),falta:p.ing.filter(a=>!a.some(hay)).map(a=>a[0])}))
-    .filter(p=>p.usa.length&&p.falta.length<=2&&p.falta.length<p.usa.length).sort((a,b)=>a.falta.length-b.falta.length||b.usa.length-a.usa.length);
+    .filter(p=>todas||p.usa.length&&p.falta.length<=2&&p.falta.length<p.usa.length).sort((a,b)=>a.falta.length-b.falta.length||b.usa.length-a.usa.length);
 }

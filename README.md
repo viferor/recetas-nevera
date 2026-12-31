@@ -4,7 +4,7 @@ Aplicación web gratuita que lee una captura del carro o la lista de Mercadona y
 
 - Sin inteligencia artificial de pago, sin cuentas y sin servidor.
 - Las capturas se leen en el propio dispositivo con [Tesseract.js](https://github.com/naptha/tesseract.js) (Apache 2.0). No se envían a ningún sitio.
-- Un catálogo propio de ideas de platos se cruza con la lista y enlaza a la búsqueda de cada plato en Cookidoo.
+- 147 recetas propias para Thermomix TM6 se cruzan con la lista, con filtros y orden. Cada plato enlaza además a su búsqueda en Cookidoo.
 - La lista se guarda solo en el navegador.
 - No tiene relación con Mercadona, Vorwerk ni Cookidoo.
 
