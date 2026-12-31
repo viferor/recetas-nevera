@@ -1,6 +1,8 @@
 // [patrón sin acentos, palabra que se busca en Cookidoo, grupo]
 // f = fresco, conviene gastarlo; d = despensa y congelador; b = básicos, picoteo y bebidas
 const PRODUCTOS=[
+[/crema de vinagre|vinagre/,'vinagre','b'],[/levadura/,'levadura','b'],[/mostaza/,'mostaza','b'],[/mayonesa/,'mayonesa','b'],[/azucar|panela/,'azúcar','b'],
+[/vino\b/,'vino','b'],[/cerveza/,'cerveza','b'],[/cafe\b/,'café','b'],[/gelatina/,'gelatina','d'],[/bizcochos/,'bizcochos','d'],
 [/mantequilla/,'mantequilla','f'],
 [/en polvo hac|cebolla en polvo|ajo en polvo|canela|perejil|oregano|pimenton|comino|curry|laurel|especia|bicarbonato|levadura|\bsal\b|vinagre|aceite|mostaza|mayonesa|ketchup|azucar|panela|edulcorante/,'','b'],
 [/salsa de soja/,'salsa de soja','b'],[/pesto/,'pesto','d'],
@@ -22,8 +24,6 @@ const PRODUCTOS=[
 [/aguacate/,'aguacate','f'],[/pina/,'piña','f'],[/platano/,'plátano','f'],[/manzana/,'manzana','f'],[/pera\b/,'pera','f'],[/fresa/,'fresas','f'],[/limon/,'limón','f'],[/naranja/,'naranja','f'],[/mango/,'mango','f'],[/arandano/,'arándanos','f'],
 [/masa.*pizza/,'masa de pizza','f'],[/hojaldre/,'hojaldre','f'],[/harina/,'harina','d'],[/\bpan(es)?\b|mollete|medias noches|tostada/,'pan','d'],[/tofu/,'tofu','f']
 ];
-const CARNES=['pollo','pavo','ternera','cerdo','carne picada','jamón serrano','bacon','salmón','merluza','bacalao','gambas','huevos','atún','garbanzos','lentejas','tofu'];
-const VERDES=['brócoli','espinacas','setas','alcachofas','calabacín','pimiento','tomate','espárragos','coliflor','calabaza','berenjena','zanahoria','puerro','patatas','endibias','aguacate'];
 const llano=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function clasifica(nombre){
   const n=llano(nombre),p=PRODUCTOS.find(x=>x[0].test(n));

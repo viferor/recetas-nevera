@@ -23,11 +23,16 @@ button,.btn{font:inherit;font-weight:700;min-height:46px;padding:9px 18px;border
 .btn:has(input:disabled){opacity:.5}
 :focus-visible,.btn:focus-within{outline:3px solid var(--red);outline-offset:2px}
 .x{border:0;padding:0;width:44px;font-size:22px;flex:none}
-input{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--soft);border-radius:10px;min-height:46px;padding:9px 12px;width:100%}
+input,select{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--soft);border-radius:10px;min-height:46px;padding:9px 12px;width:100%}
 form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-block:14px}
 ul{list-style:none;padding:0;margin:0}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chip{font-weight:500;border-width:1.5px;border-color:var(--soft);text-align:left;padding:8px 14px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.idea{border-top:1.5px solid var(--rule);padding:16px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;align-items:center}
+.idea h4{margin:0;font-size:20px;line-height:1.25}.idea .row{grid-row:1/4;grid-column:2}.idea div{grid-column:1}.no{color:var(--red);font-weight:700}
+.filtro select{width:auto;flex:0 1 280px}#ideas{margin-block:12px}.idea.azar{border:3px solid var(--red);border-radius:10px;padding:16px;scroll-margin:20px}
+.chip.fin{text-decoration:line-through;opacity:.75}
+@media(max-width:760px){.idea{grid-template-columns:minmax(0,1fr)}.idea .row{grid-row:auto;grid-column:1;margin-top:6px}}
 .ed{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px 24px}.ed li{display:flex;gap:4px}
 .msg{min-height:1.5em;font-weight:500;margin:12px 0 0}
 #barra{position:sticky;bottom:0;background:var(--field);padding:12px max(5vw,16px) max(12px,env(safe-area-inset-bottom));border-top:2px solid var(--ink);display:flex;gap:10px;align-items:center;z-index:2}
@@ -41,7 +46,7 @@ footer{font-size:15px}
 </style></head><body>
 <header class="band field"><div class="hero"><div>
 <h1>¿Qué cocino con lo que tengo?</h1>
-<p>Sube una captura de tu carro o lista de Mercadona, toca lo que quieras gastar y mira qué recetas hay en Cookidoo para tu Thermomix.</p>
+<p>Sube una captura de tu carro o lista de Mercadona, guárdala como tu lista fija y mira qué puedes cocinar. Cada plato se abre en Cookidoo para tu Thermomix.</p>
 <label class="btn main">Subir captura<input type="file" id="foto" accept="image/*" multiple></label>
 <p class="msg" id="msg" role="status">La captura se lee en tu dispositivo y no se envía a ningún sitio.</p>
 </div>
@@ -66,17 +71,20 @@ footer{font-size:15px}
 <path d="M66 322h200v70H66z" fill="#fff" opacity=".28"/><path d="M140 328h52v7h-52z" fill="#a89979"/>
 </svg></div></header>
 <main>
-<section class="band" id="casa"><h2>Lo que hay en casa</h2><p class="soft" id="ayuda"></p>
+<section class="band" id="casa"><h2>Mi lista fija</h2><p class="soft" id="ayuda"></p>
 <div id="ing"></div>
 <form id="nuevo"><input id="alimento" aria-label="Añadir alimentos" placeholder="Añadir, separado por comas" autocomplete="off"><button>Añadir</button></form>
-<div class="row"><button id="azar" class="dark">Combinar por mí</button><button id="editar"></button><button id="demo">Probar con un ejemplo</button><button id="vaciar">Vaciar</button><button id="deshacer">Deshacer</button></div>
+<div class="row"><a class="btn main" id="ver" href="#platos">Qué puedo cocinar</a><button id="editar"></button><button id="copialista">Copiar mi lista</button><button id="demo">Probar con un ejemplo</button><button id="vaciar">Vaciar</button><button id="deshacer">Deshacer</button></div>
 <p class="msg" id="msg2" role="status"></p></section>
-<div id="barra" hidden><span id="elegido"></span><a class="btn main" id="ir" target="_blank" rel="noopener">Buscar en Cookidoo</a><button id="limpiar">Quitar</button></div>
+<div id="barra" hidden><span id="elegido"></span><a class="btn main" id="ir" target="_blank" rel="noopener">Buscar en Cookidoo</a><button id="acabado">Se ha acabado</button><button id="limpiar">Soltar</button></div>
+<section class="band" id="platos"><h2>Qué puedo cocinar</h2><p class="soft" id="payuda"></p>
+<div class="row filtro"><select id="tipo" aria-label="Tipo de plato"></select><button id="azar">Sorpréndeme</button></div>
+<div id="ideas"></div><button id="mas">Ver más platos</button></section>
 <section class="band" id="buscado" hidden><h2>Búsquedas recientes</h2><ul id="hist"></ul></section>
 <section class="band field" id="compra"><h2>Lista de la compra</h2><p id="cayuda"></p><ul id="lista"></ul>
 <form id="fcompra"><input id="falta" aria-label="Añadir a la compra" placeholder="Añadir, separado por comas" autocomplete="off"><button class="dark">Añadir</button></form>
 <div class="row"><button id="copiar">Copiar lista</button><button id="comprado">Pasar lo comprado a casa</button></div></section>
 </main>
 <footer class="band soft"><p>Para tener una receta en la Thermomix, guárdala en Cookidoo con tu cuenta. Todo lo que apuntas se queda en este navegador. Aplicación independiente, sin relación con Mercadona, Vorwerk ni Cookidoo.</p></footer>
-<script src="productos.js"></script><script src="lector.js"></script><script src="app.js"></script>
+<script src="productos.js"></script><script src="platos.js"></script><script src="lector.js"></script><script src="app.js"></script>
 </body></html>
