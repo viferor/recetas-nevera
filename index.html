@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recetas de mi nevera</title>
+<meta name="description" content="Lee tu lista de Mercadona y busca en Cookidoo recetas de Thermomix con lo que tienes en casa.">
+<meta name="theme-color" content="#ffd23f">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17130a);--ink:light-dark(#211a0c,#fbf3dd);--soft:light-dark(#66583a,#c9ba93);--field:light-dark(#ffd23f,#3f3100);--rule:light-dark(#e2d8bd,#4b4029);--red:light-dark(#c92a16,#ff8268);--on:light-dark(#fff,#2a0a04);--card:light-dark(#fff,#221c10)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-padding:16px 0 120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.band>*{max-width:1160px;margin-inline:auto}.field{background:var(--field)}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0 0 12px;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(26px,4vw,34px);line-height:1.1;margin:0 auto 8px;font-weight:800}
+h3{font-size:19px;margin:24px 0 10px}
+p{margin:0 0 14px}.soft{color:var(--soft)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:32px;align-items:center}.hero svg{width:100%;max-height:430px;display:block}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button,.btn{font:inherit;font-weight:700;min-height:46px;padding:9px 18px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;position:relative}
+.main{background:var(--red);border-color:var(--red);color:var(--on)}.dark{background:var(--ink);color:var(--bg)}
+.btn input{position:absolute;width:1px;height:1px;opacity:0}
+.btn:has(input:disabled){opacity:.5}
+:focus-visible,.btn:focus-within{outline:3px solid var(--red);outline-offset:2px}
+.x{border:0;padding:0;width:44px;font-size:22px;flex:none}
+input{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--soft);border-radius:10px;min-height:46px;padding:9px 12px;width:100%}
+form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-block:14px}
+ul{list-style:none;padding:0;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{font-weight:500;border-width:1.5px;border-color:var(--soft);text-align:left;padding:8px 14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.ed{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px 24px}.ed li{display:flex;gap:4px}
+.msg{min-height:1.5em;font-weight:500;margin:12px 0 0}
+#barra{position:sticky;bottom:0;background:var(--field);padding:12px max(5vw,16px) max(12px,env(safe-area-inset-bottom));border-top:2px solid var(--ink);display:flex;gap:10px;align-items:center;z-index:2}
+#elegido{flex:1;font-weight:700}
+#hist{display:flex;flex-wrap:wrap;gap:4px 24px}#hist a{color:inherit;display:inline-block;padding:9px 0;text-underline-offset:4px}
+#lista{margin-top:12px}#lista li{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;border-bottom:1px solid var(--soft)}
+#lista label{display:flex;gap:12px;align-items:center;min-height:48px;cursor:pointer}#lista input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--red)}
+#lista .ok span{text-decoration:line-through;opacity:.65}
+footer{font-size:15px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr);gap:20px}.hero svg{max-height:240px}#barra{flex-wrap:wrap}#elegido{flex-basis:100%}#ir{flex:1}}
+</style></head><body>
+<header class="band field"><div class="hero"><div>
+<h1>¿Qué cocino con lo que tengo?</h1>
+<p>Sube una captura de tu carro o lista de Mercadona, toca lo que quieras gastar y mira qué recetas hay en Cookidoo para tu Thermomix.</p>
+<label class="btn main">Subir captura<input type="file" id="foto" accept="image/*" multiple></label>
+<p class="msg" id="msg" role="status">La captura se lee en tu dispositivo y no se envía a ningún sitio.</p>
+</div>
+<svg viewBox="0 0 440 440" role="img" aria-label="Nevera abierta con comida en las baldas">
+<ellipse cx="225" cy="424" rx="190" ry="11" fill="#000" opacity=".14"/>
+<path d="M285 28 410 6q14-2 14 12v388q0 14-14 11l-125-23z" fill="#c92a16"/><path d="M297 46 402 28v360l-105-20z" fill="#f7eee0"/>
+<g fill="#dccdb1"><path d="m297 138 105-6v12l-105 5zM297 252l105 4v12l-105-5zM297 350l105 18v12l-105-20z"/></g>
+<path d="M312 84h22v56h-22z" fill="#5b8c2a"/><path d="M318 66h10v20h-10z" fill="#3f661b"/><path d="M350 78h34v57l-34 2z" fill="#f5a623"/><path d="M350 95h34v20h-34z" fill="#fff"/>
+<path d="M314 190h26v64h-26z" fill="#c92a16"/><path d="M319 176h16v16h-16z" fill="#fff"/><path d="M356 205h30v52l-30-1z" fill="#8a4b1c"/><path d="M354 196h34v11h-34z" fill="#3b2410"/>
+<path d="M314 296h28v60l-28-5z" fill="#fff"/><path d="M314 316h28v18l-28-3z" fill="#2f7fb8"/><path d="M360 300h26v65l-26-5z" fill="#6d1f3c"/>
+<rect x="40" y="18" width="250" height="400" rx="18" fill="#e23b24"/><rect x="58" y="36" width="216" height="364" rx="8" fill="#fffaf0"/>
+<path d="M58 36h216v26H58z" fill="#fff0b8"/>
+<g fill="#cfc2a5"><path d="M58 134h216v7H58zM58 218h216v7H58zM58 300h216v7H58z"/></g>
+<path d="M76 74l12-14h24l12 14v60H76z" fill="#fff" stroke="#cfc2a5" stroke-width="2"/><path d="M76 92h48v24H76z" fill="#2f7fb8"/>
+<path d="M142 134v-24l66-28v52z" fill="#ffc42e"/><path d="M142 110l66-28v14l-66 24z" fill="#ffe08a"/><circle cx="184" cy="114" r="7" fill="#e09a00"/><circle cx="160" cy="123" r="5" fill="#e09a00"/>
+<path d="M222 90h34v44h-34z" fill="#b8324f"/><path d="M219 80h40v11h-40z" fill="#f5efe0"/><path d="M226 104h26v14h-26z" fill="#fff"/>
+<g fill="#e23b24"><circle cx="88" cy="200" r="18"/><circle cx="122" cy="200" r="18"/><circle cx="105" cy="176" r="17"/></g><g fill="#3f7a24"><path d="M98 162l7 4 8-4-5 8h-6zM81 185l7 4 8-4-5 8h-6zM115 185l7 4 8-4-5 8h-6z"/></g>
+<path d="M156 218q-10-38 18-48 12-16 32-6 30-6 38 18 18 14 6 36z" fill="#6fae34"/><path d="M176 218q4-28 26-42 20 16 24 42z" fill="#a5d45c"/><path d="M202 180v38" stroke="#eef8cf" stroke-width="4"/>
+<g fill="#e9b98a"><ellipse cx="88" cy="276" rx="13" ry="17"/><ellipse cx="117" cy="276" rx="13" ry="17"/><ellipse cx="146" cy="276" rx="13" ry="17"/></g><path d="M70 278h94l-6 22H76z" fill="#8d8069"/>
+<path d="M184 300q-14-20 6-36 16-12 26-30 8 6 4 20 26 22 6 46z" fill="#6b2a6e"/><path d="M212 236q-2-12 8-16l8 8-6 14z" fill="#3f7a24"/><path d="M240 300v-36h22v36z" fill="#f5a623"/>
+<path d="M66 322h200v70H66z" fill="#efe4c8"/><g fill="#f0821e"><path d="M82 340q50 2 74 24-44 0-78-8zM92 366q40-4 70 14-40 6-74-2z"/></g><path d="M156 364q14-10 22-4-4 8-20 6z" fill="#3f7a24"/><g fill="#cfa45c"><ellipse cx="206" cy="366" rx="21" ry="16"/><ellipse cx="238" cy="372" rx="19" ry="14"/></g>
+<path d="M66 322h200v70H66z" fill="#fff" opacity=".28"/><path d="M140 328h52v7h-52z" fill="#a89979"/>
+</svg></div></header>
+<main>
+<section class="band" id="casa"><h2>Lo que hay en casa</h2><p class="soft" id="ayuda"></p>
+<div id="ing"></div>
+<form id="nuevo"><input id="alimento" aria-label="Añadir alimentos" placeholder="Añadir, separado por comas" autocomplete="off"><button>Añadir</button></form>
+<div class="row"><button id="azar" class="dark">Combinar por mí</button><button id="editar"></button><button id="demo">Probar con un ejemplo</button><button id="vaciar">Vaciar</button><button id="deshacer">Deshacer</button></div>
+<p class="msg" id="msg2" role="status"></p></section>
+<div id="barra" hidden><span id="elegido"></span><a class="btn main" id="ir" target="_blank" rel="noopener">Buscar en Cookidoo</a><button id="limpiar">Quitar</button></div>
+<section class="band" id="buscado" hidden><h2>Búsquedas recientes</h2><ul id="hist"></ul></section>
+<section class="band field" id="compra"><h2>Lista de la compra</h2><p id="cayuda"></p><ul id="lista"></ul>
+<form id="fcompra"><input id="falta" aria-label="Añadir a la compra" placeholder="Añadir, separado por comas" autocomplete="off"><button class="dark">Añadir</button></form>
+<div class="row"><button id="copiar">Copiar lista</button><button id="comprado">Pasar lo comprado a casa</button></div></section>
+</main>
+<footer class="band soft"><p>Para tener una receta en la Thermomix, guárdala en Cookidoo con tu cuenta. Todo lo que apuntas se queda en este navegador. Aplicación independiente, sin relación con Mercadona, Vorwerk ni Cookidoo.</p></footer>
+<script src="productos.js"></script><script src="lector.js"></script><script src="app.js"></script>
+</body></html>
