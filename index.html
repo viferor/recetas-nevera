@@ -31,8 +31,12 @@ ul{list-style:none;padding:0;margin:0}
 .idea{border-top:1.5px solid var(--rule);padding:16px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;align-items:center}
 .idea h4{margin:0;font-size:20px;line-height:1.25}.idea .row{grid-row:1/4;grid-column:2}.idea div{grid-column:1}.no{color:var(--red);font-weight:700}
 .filtros{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:12px 16px;margin-bottom:16px}.filtros label{font-weight:500;font-size:16px}.filtros select,.filtros input{display:block;margin-top:4px;font-size:16px;padding-inline:10px}
+.idea{grid-template-columns:120px minmax(0,1fr) auto!important}.idea .mini{grid-column:1!important;grid-row:1/4;align-self:start}.mini img,.mini svg{display:block;width:120px;height:104px;object-fit:cover;border-radius:10px}
+.idea h4,.idea>div:not(.mini):not(.row){grid-column:2!important}.idea>.row{grid-column:3!important}
+figure{margin:4px 0 14px}figure img{display:block;width:100%;max-width:640px;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:10px}figcaption{font-size:14px;color:var(--soft);margin-top:6px}figcaption a{color:inherit}
+@media(max-width:760px){.idea{grid-template-columns:104px minmax(0,1fr)!important}.mini img,.mini svg{width:104px;height:96px}.idea>.row{grid-column:1/-1!important}}
 .idea details{grid-column:1/-1!important;margin-top:8px}.idea summary{cursor:pointer;font-weight:700;padding:10px 0;text-decoration:underline;text-underline-offset:4px}
-.prep{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);gap:8px 36px}.prep h5{font-size:17px;margin:8px 0 4px}.prep li{padding:6px 0}.prep ul li{border-bottom:1px solid var(--rule)}.prep ol{margin:0;padding-left:1.4em}.prep ol li::marker{font-weight:800}
+.prep{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);gap:8px 36px}.prep>div{grid-column:auto!important}.prep h5{font-size:17px;margin:8px 0 4px}.prep li{padding:6px 0}.prep ul li{border-bottom:1px solid var(--rule)}.prep ol{margin:0;padding-left:1.4em}.prep ol li::marker{font-weight:800}
 .tm{background:var(--field);border-radius:6px;padding:2px 8px;font-weight:700;-webkit-box-decoration-break:clone;box-decoration-break:clone}#ideas{margin-block:12px}.idea.azar{border:3px solid var(--red);border-radius:10px;padding:16px;scroll-margin:20px}
 .chip.fin{text-decoration:line-through;opacity:.75}
 @media(max-width:480px){.filtros{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -100,6 +104,6 @@ footer{font-size:15px}
 <form id="fcompra"><input id="falta" aria-label="Añadir a la compra" placeholder="Añadir, separado por comas" autocomplete="off"><button class="dark">Añadir</button></form>
 <div class="row"><button id="copiar">Copiar lista</button><button id="comprado">Pasar lo comprado a casa</button></div></section>
 </main>
-<footer class="band soft"><p>Las recetas de la app son propias y orientativas, no de Cookidoo: vigila el punto de cocción y no pases de la marca máxima del vaso. Revisa siempre las etiquetas si hay alergias. </p><p>Para tener una receta en la Thermomix, guárdala en Cookidoo con tu cuenta. Todo lo que apuntas se queda en este navegador. Aplicación independiente, sin relación con Mercadona, Vorwerk ni Cookidoo.</p></footer>
-<script src="productos.js"></script><script src="platos.js"></script><script src="recetas.js"></script><script src="lector.js"></script><script src="app.js"></script>
+<footer class="band soft"><p>Las recetas de la app son propias y orientativas, no de Cookidoo: vigila el punto de cocción y no pases de la marca máxima del vaso. Revisa siempre las etiquetas si hay alergias. </p><p>Para tener una receta en la Thermomix, guárdala en Cookidoo con tu cuenta. Todo lo que apuntas se queda en este navegador. <a href="creditos.html">Créditos de las fotos</a>. Aplicación independiente, sin relación con Mercadona, Vorwerk ni Cookidoo.</p></footer>
+<script src="productos.js"></script><script src="platos.js"></script><script src="fotos.js"></script><script src="recetas.js"></script><script src="lector.js"></script><script src="app.js"></script>
 </body></html>
