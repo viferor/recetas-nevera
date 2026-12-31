@@ -33,7 +33,7 @@ function pinta(){
 }
 let seguro=false;
 const enCasa=()=>new Set(S.ing.filter(i=>!i.no).map(i=>clasifica(i.n).busca));
-const idea=(p,az)=>`<div class="idea ${az?'azar':''}" data-p="${esc(p.n)}"><h4>${esc(p.n)}</h4><div>Tienes: ${p.usa.map(esc).join(', ')}</div>${p.falta.length?`<div class="no">Falta: ${p.falta.map(esc).join(', ')}</div>`:''}<div class="row"><a class="btn dark" href="${esc(url([p.n]))}" target="_blank" rel="noopener">Ver en Cookidoo</a>${p.falta.length?'<button data-apunta>Apuntar lo que falta</button>':''}</div></div>`;
+const idea=(p,az)=>`<div class="idea ${az?'azar':''}" data-p="${esc(p.n)}"><h4>${esc(p.n)}</h4><div>Tienes: ${p.usa.map(esc).join(', ')}</div>${p.falta.length?`<div class="no">Falta: ${p.falta.map(esc).join(', ')}</div>`:''}<div class="row"><a class="btn dark" href="${esc(url([p.q]))}" target="_blank" rel="noopener">Ver en Cookidoo</a>${p.falta.length?'<button data-apunta>Apuntar lo que falta</button>':''}</div></div>`;
 function ideas(){
   const todos=platosPosibles(enCasa()),t=$('tipo').value,l=todos.filter(p=>!t||p.tipo===t),ya=l.filter(p=>!p.falta.length).length;
   $('platos').hidden=!S.ing.length;
